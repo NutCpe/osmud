@@ -1,0 +1,179 @@
+module tcp-udp-flood-limit {
+  yang-version 1.1;
+
+  namespace
+    "https://www.qut.edu.au/ns/yang/tcp-udp-flood-limit";
+
+  prefix tcp-udp-limit;
+
+  import ietf-access-control-list {
+    prefix acl;
+    reference
+      "RFC 8519: YANG Data Model for Network Access Control Lists.";
+  }
+
+  organization
+    "School of Computer Science, Queensland University of Technology (QUT)";
+
+  contact
+    "Author: Nut Aroon
+             nut.aroon@hdr.qut.edu.au
+    
+     Author: Vicky Liu
+             v.liu@qut.edu.au
+
+     Author: Luke Kane
+             le.kane@qut.edu.au
+
+     Author: Yuefeng Li
+             y2.li@qut.edu.au
+    
+    ";
+
+  description
+     "This YANG module augments the IETF access control list
+   model with intended packet-rate and burst-allowance
+   thresholds for limiting the risk of TCP and UDP-based
+   flooding attacks.";
+
+  revision 2026-09-16 {
+    description
+      "Initial revision.";
+  }
+
+  augment "/acl:acls/acl:acl/acl:aces/acl:ace/acl:matches"
+        + "/acl:l4/acl:tcp/acl:tcp" {
+    description
+     "Adds intended packet-rate and burst-allowance thresholds
+      for TCP SYN, FIN, and RST packets.";
+  
+  
+    container syn-flood-protection-threshold {
+      presence
+        "Indicates that TCP SYN flood-protection thresholds
+         are specified for this ACE.";
+
+      must "syn-packet-rate and syn-burst-rate" {
+        error-message
+          "Both syn-packet-rate and syn-burst-rate must be
+           specified together.";
+      }
+      
+      leaf syn-packet-rate {
+        type uint32 {
+          range "1..max";
+        }
+        units "packets per second";
+        description
+          "Maximum sustained rate of TCP SYN packets matching the ACE.";
+      }
+
+      leaf syn-burst-rate {
+        type uint32 {
+          range "1..max";
+        }
+        units "packets";
+        description
+          "Maximum initial burst of TCP SYN packets matching the ACE.";
+      }
+    }
+
+    container fin-flood-protection-threshold {
+      presence
+        "Indicates that TCP FIN flood-protection thresholds
+         are specified for this ACE.";
+
+      must "fin-packet-rate and fin-burst-rate" {
+        error-message
+          "Both fin-packet-rate and fin-burst-rate must be
+           specified together.";
+      }
+
+      leaf fin-packet-rate {
+        type uint32 {
+          range "1..max";
+        }
+        units "packets per second";
+        description
+          "Maximum sustained rate of TCP FIN packets matching the ACE.";
+      }
+
+      leaf fin-burst-rate {
+        type uint32 {
+          range "1..max";
+        }
+        units "packets";
+        description
+          "Maximum initial burst of TCP FIN packets matching the ACE.";
+      }
+    }
+
+    container rst-flood-protection-threshold {
+      presence
+        "Indicates that TCP RST flood-protection thresholds
+         are specified for this ACE.";
+
+      must "rst-packet-rate and rst-burst-rate" {
+        error-message
+          "Both rst-packet-rate and rst-burst-rate must be
+           specified together.";
+      }
+
+      leaf rst-packet-rate {
+        type uint32 {
+          range "1..max";
+        }
+        units "packets per second";
+        description
+          "Maximum sustained rate of TCP RST packets matching the ACE.";
+      }
+    
+
+      leaf rst-burst-rate {
+        type uint32 {
+          range "1..max";
+        }
+        units "packets";
+        description
+          "Maximum initial burst of TCP RST packets matching the ACE.";
+      }
+    }
+  }
+
+  augment "/acl:acls/acl:acl/acl:aces/acl:ace/acl:matches"
+      + "/acl:l4/acl:udp/acl:udp" {
+    description
+      "Adds intended packet-rate and burst-allowance thresholds
+       for UDP packets.";
+
+    container udp-flood-protection-threshold {
+      presence
+        "Indicates that UDP flood-protection thresholds
+         are specified for this ACE.";
+
+      must "udp-packet-rate and udp-burst-rate" {
+        error-message
+          "Both udp-packet-rate and udp-burst-rate must be
+           specified together.";
+      }
+
+      leaf udp-packet-rate {
+        type uint32 {
+          range "1..max";
+        }
+        units "packets per second";
+        description
+          "Maximum sustained rate of UDP packets matching the ACE.";
+      }
+
+      leaf udp-burst-rate {
+        type uint32 {
+          range "1..max";
+        }
+        units "packets";
+        description
+          "Maximum initial burst of UDP packets matching the ACE.";
+      }
+    }
+  }
+}

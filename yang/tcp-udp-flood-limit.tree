@@ -1,0 +1,18 @@
+module: tcp-udp-flood-limit
+
+  augment /acl:acls/acl:acl/acl:aces/acl:ace/acl:matches/acl:l4/acl:tcp/acl:tcp:
+    +--rw syn-flood-protection-threshold!
+    |  +--rw syn-packet-rate?   uint32
+    |  +--rw syn-burst-rate?    uint32
+    +--rw fin-flood-protection-threshold!
+    |  +--rw fin-packet-rate?   uint32
+    |  +--rw fin-burst-rate?    uint32
+    +--rw rst-flood-protection-threshold!
+       +--rw rst-packet-rate?   uint32
+       +--rw rst-burst-rate?    uint32
+  augment /acl:acls/acl:acl/acl:aces/acl:ace/acl:matches/acl:l4/acl:udp/acl:udp:
+    +--rw udp-flood-protection-threshold!
+       +--rw udp-packet-rate?   uint32
+       +--rw udp-burst-rate?    uint32
+
+
